@@ -12,6 +12,7 @@ package com.blueberries.dao;
 import java.sql.*;
 import com.blueberries.model.Admin;
 import com.blueberries.db.DBConnect;
+import org.mindrot.jbcrypt.BCrypt;
 
 public class AdminDAO {
     
@@ -26,14 +27,13 @@ public class AdminDAO {
         Admin admin = null;
 
         try {
-            String query = "SELECT * FROM admin_users WHERE admin_email = ? AND admin_password = ?";
+            String query = "SELECT * FROM admin_users WHERE admin_email = ?";
             PreparedStatement ps = conn.prepareStatement(query);
             ps.setString(1, email);
-            ps.setString(2, password);
 
             ResultSet rs = ps.executeQuery();
 
-            if (rs.next()) {
+            if (rs.next() && BCrypt.checkpw(password, rs.getString("admin_password"))) {
                 admin = new Admin();
                 admin.setAdminId(rs.getInt("admin_id"));
                 admin.setAdminName(rs.getString("admin_name"));

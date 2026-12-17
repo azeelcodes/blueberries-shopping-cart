@@ -26,7 +26,7 @@ A Maven Java Servlet/JSP storefront for men's clothing, backed by MySQL.
 ## Setup with MySQL and Tomcat
 
 1. Install Java 17, Maven, MySQL 8, and Tomcat 9.
-2. Create the schema and sample catalog by running `schema.sql` with your MySQL client. The script creates the `blueberries_store` database. It inserts no users or admins; register a customer through the app, and provision any admin account separately.
+2. Create the schema and sample catalog by running `schema.sql` with your MySQL client. The script creates the `blueberries_store` database but does not create an admin account. Create the admin account separately; admin credentials are not published. Register customer accounts through the app.
 3. Set the database environment variables for the Tomcat process:
    - `DB_URL`: JDBC URL, such as `jdbc:mysql://localhost:3306/blueberries_store`
    - `DB_USER`: a MySQL account with access to `blueberries_store`
