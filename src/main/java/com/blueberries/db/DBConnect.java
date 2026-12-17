@@ -1,0 +1,37 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.blueberries.db;
+
+/**
+ *
+ * @author abdul
+ */
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+
+public class DBConnect {
+    private static Connection conn = null;
+
+    public static Connection getConnection() {
+        try {
+            if (conn == null) {
+                Class.forName("com.mysql.cj.jdbc.Driver");
+                String url = System.getenv().getOrDefault("DB_URL", "jdbc:mysql://localhost:3306/blueberries_store");
+                String username = System.getenv().getOrDefault("DB_USER", "root");
+                String password = System.getenv().getOrDefault("DB_PASSWORD", "");
+                conn = DriverManager.getConnection(
+                    url,
+                    username,
+                    password
+                );
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return conn;
+    }
+}
+

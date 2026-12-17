@@ -1,0 +1,211 @@
+<%@ page contentType="text/html;charset=UTF-8" %>
+<%@ page import="com.blueberries.model.Admin" %>
+<%@ page import="com.blueberries.model.User" %>
+<%@ page import="com.blueberries.dao.UserDAO" %>
+<%@ page import="java.util.List" %>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Users | Blueberries Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        body { background-color: #F9FAFB; }
+
+        .admin-nav {
+            background-color: #111827;
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .admin-nav h4 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            margin: 0 0 20px 0;
+        }
+
+        .admin-nav a {
+            display: block;
+            color: #E5E7EB;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .admin-nav a:hover {
+            background-color: #2563EB;
+            color: white;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        .dashboard-content {
+            padding: 30px;
+        }
+
+        .page-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 30px;
+        }
+
+        .users-table {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+            overflow: hidden;
+        }
+
+        .users-table table {
+            margin-bottom: 0;
+        }
+
+        .users-table th {
+            background-color: #F9FAFB;
+            border-bottom: 2px solid #E5E7EB;
+            font-weight: 600;
+        }
+
+        .users-table td {
+            vertical-align: middle;
+            padding: 15px;
+        }
+
+        .stat-box {
+            background: white;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2563EB;
+        }
+
+        .stat-label {
+            color: #4B5563;
+            margin-top: 5px;
+        }
+
+        .logout-btn {
+            background-color: #DC2626;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background-color: #991B1B;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<%
+    Admin admin = (Admin) session.getAttribute("adminObj");
+    if (admin == null) {
+        response.sendRedirect("admin_login.jsp?error=Please login first");
+        return;
+    }
+
+    UserDAO userDao = new UserDAO();
+    List<User> users = userDao.getAllUsers();
+%>
+
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <div class="admin-nav">
+        <h4><i class="fas fa-shield-alt"></i> Admin</h4>
+        <a href="admin_dashboard.jsp"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <a href="admin_products.jsp"><i class="fas fa-box"></i> Products</a>
+        <a href="admin_categories.jsp"><i class="fas fa-tags"></i> Categories</a>
+        <a href="admin_orders.jsp"><i class="fas fa-receipt"></i> Orders</a>
+        <a href="admin_users.jsp" style="background-color: #2563EB;"><i class="fas fa-users"></i> Users</a>
+        <a href="AdminLogoutServlet" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="dashboard-content">
+        <div class="page-title">
+            <i class="fas fa-users"></i> Manage Users
+        </div>
+
+        <!-- Statistics -->
+        <div class="stat-box">
+            <div class="stat-value"><%= users != null ? users.size() : 0 %></div>
+            <div class="stat-label">Total Registered Users</div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="users-table">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <%
+                        if (users != null && !users.isEmpty()) {
+                            for (User user : users) {
+                    %>
+                        <tr>
+                            <td><%= user.getId() %></td>
+                            <td><strong><%= user.getName() %></strong></td>
+                            <td><%= user.getEmail() %></td>
+                            <td><%= user.getMobile() %></td>
+                            <td><%= user.getAddress() %></td>
+                        </tr>
+                    <%
+                            }
+                        } else {
+                    %>
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 20px; color: #4B5563;">
+                                <i class="fas fa-info-circle"></i> No users registered yet
+                            </td>
+                        </tr>
+                    <%
+                        }
+                    %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
