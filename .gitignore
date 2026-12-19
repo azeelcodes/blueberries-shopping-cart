@@ -3,3 +3,4 @@ nbproject/private/
 .idea/
 *.class
 tools/
+e2e-tests/target/
