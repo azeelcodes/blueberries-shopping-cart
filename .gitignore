@@ -4,3 +4,4 @@ nbproject/private/
 *.class
 tools/
 e2e-tests/target/
+.vscode/
