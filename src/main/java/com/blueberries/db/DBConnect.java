@@ -15,9 +15,9 @@ import java.sql.DriverManager;
 public class DBConnect {
     private static Connection conn = null;
 
-    public static Connection getConnection() {
+    public static synchronized Connection getConnection() {
         try {
-            if (conn == null) {
+            if (conn == null || conn.isClosed() || !conn.isValid(2)) {
                 Class.forName("com.mysql.cj.jdbc.Driver");
                 String url = System.getenv().getOrDefault("DB_URL", "jdbc:mysql://localhost:3306/blueberries_store");
                 String username = System.getenv().getOrDefault("DB_USER", "root");
