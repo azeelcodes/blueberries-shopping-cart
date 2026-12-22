@@ -104,12 +104,13 @@ public class PaymentServlet extends HttpServlet {
             payment.setPaymentMethod(paymentMethod);
             payment.setAmountPaid(order.getTotalAmount());
             payment.setTransactionId("TXN-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
-            payment.setPaymentStatus("Paid");
+            boolean cashOnDelivery = "COD".equals(paymentMethod);
+            payment.setPaymentStatus(cashOnDelivery ? "Pending" : "Paid");
 
             int paymentId = paymentDao.createPayment(payment);
 
             if (paymentId > 0) {
-                if (!orderDao.markOrderPaid(orderIdInt, user.getId())) {
+                if (!cashOnDelivery && !orderDao.markOrderPaid(orderIdInt, user.getId())) {
                     paymentDao.updatePaymentStatus(paymentId, "Failed");
                     response.sendRedirect("checkout.jsp?error=Payment processing failed");
                     return;

@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ page import="com.blueberries.model.User" %>
+<% if (session.getAttribute("csrfToken") == null) session.setAttribute("csrfToken", java.util.UUID.randomUUID().toString()); %>
 
 <!DOCTYPE html>
 <html>
@@ -351,6 +352,14 @@
         </div>
     </div>
 
+    <div class="container mt-3">
+        <% if ("1".equals(request.getParameter("sent"))) { %>
+            <div class="alert alert-success" role="status">Thanks for contacting us. Your message has been received.</div>
+        <% } else if ("1".equals(request.getParameter("error"))) { %>
+            <div class="alert alert-danger" role="alert">We couldn't save your message. Please try again.</div>
+        <% } %>
+    </div>
+
     <!-- Main Content -->
     <div class="container">
         <div class="contact-container">
@@ -425,30 +434,31 @@
             <!-- Contact Form -->
             <div class="contact-form-section">
                 <h2>Send us a Message</h2>
-                <form class="contact-form">
+                <form class="contact-form" action="ContactServlet" method="post">
+                    <input type="hidden" name="csrfToken" value="<%= session.getAttribute("csrfToken") %>">
                     <div class="form-group">
-                        <label class="form-label">Your Name</label>
-                        <input type="text" class="form-control" placeholder="John Doe" required>
+                        <label class="form-label" for="contactName">Your Name</label>
+                        <input id="contactName" name="name" type="text" class="form-control" maxlength="120" placeholder="John Doe" required>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Email Address</label>
-                        <input type="email" class="form-control" placeholder="john@example.com" required>
+                        <label class="form-label" for="contactEmail">Email Address</label>
+                        <input id="contactEmail" name="email" type="email" class="form-control" maxlength="255" placeholder="john@example.com" required>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Phone Number</label>
-                        <input type="tel" class="form-control" placeholder="+91 9876543210">
+                        <label class="form-label" for="contactPhone">Phone Number</label>
+                        <input id="contactPhone" name="phone" type="tel" class="form-control" maxlength="30" placeholder="+91 9876543210">
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Subject</label>
-                        <input type="text" class="form-control" placeholder="How can we help?" required>
+                        <label class="form-label" for="contactSubject">Subject</label>
+                        <input id="contactSubject" name="subject" type="text" class="form-control" maxlength="180" placeholder="How can we help?" required>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Message</label>
-                        <textarea class="form-control" placeholder="Tell us more about your inquiry..." required></textarea>
+                        <label class="form-label" for="contactMessage">Message</label>
+                        <textarea id="contactMessage" name="message" class="form-control" maxlength="5000" placeholder="Tell us more about your inquiry..." required></textarea>
                     </div>
 
                     <button type="submit" class="btn-submit">

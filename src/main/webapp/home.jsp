@@ -79,6 +79,9 @@
             margin-bottom: 40px;
         }
 
+        .catalog-filter-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-top: 10px; }
+        @media (max-width: 480px) { .catalog-filter-row { grid-template-columns: 1fr 1fr; } .catalog-filter-row button { grid-column: 1 / -1; } }
+
         /* Product Card */
         .product-card {
             background: #FFFFFF;
@@ -306,12 +309,30 @@
                     .replace("<", "&lt;").replace(">", "&gt;")
                     .replace("\"", "&quot;").replace("'", "&#x27;");
         %>
-        <form class="search-form" action="ProductListServlet" method="get">
+        <form class="search-form catalog-filters" action="ProductListServlet" method="get">
             <div class="input-group">
                 <input type="search" class="form-control" name="q"
                        placeholder="Search products or categories"
                        value="<%= escapedSearchQuery %>" aria-label="Search products or categories">
                 <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+            <div class="catalog-filter-row">
+                <select class="form-select" name="category" aria-label="Filter by category">
+                    <option value="">All categories</option>
+                    <% List<Category> categories = (List<Category>) request.getAttribute("categories");
+                       String selectedCategory = (String) request.getAttribute("selectedCategory");
+                       if (categories != null) for (Category category : categories) { %>
+                        <option value="<%= category.getCategoryId() %>" <%= String.valueOf(category.getCategoryId()).equals(selectedCategory) ? "selected" : "" %>><%= category.getCategoryName() %></option>
+                    <% } %>
+                </select>
+                <% String selectedSort = (String) request.getAttribute("selectedSort"); %>
+                <select class="form-select" name="sort" aria-label="Sort products">
+                    <option value="name" <%= "name".equals(selectedSort) ? "selected" : "" %>>Name</option>
+                    <option value="price_asc" <%= "price_asc".equals(selectedSort) ? "selected" : "" %>>Price: low to high</option>
+                    <option value="price_desc" <%= "price_desc".equals(selectedSort) ? "selected" : "" %>>Price: high to low</option>
+                    <option value="rating" <%= "rating".equals(selectedSort) ? "selected" : "" %>>Top rated</option>
+                </select>
+                <button class="btn btn-outline-primary" type="submit">Apply</button>
             </div>
         </form>
 

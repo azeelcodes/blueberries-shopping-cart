@@ -13,6 +13,8 @@ import java.io.IOException;
 import javax.servlet.*;
 import javax.servlet.http.*;
 import com.blueberries.dao.CartItemDAO;
+import com.blueberries.dao.ProductDAO;
+import com.blueberries.model.Product;
 import javax.servlet.annotation.WebServlet;
 
 @WebServlet("/UpdateCartServlet")
@@ -45,6 +47,16 @@ public class UpdateCartServlet extends HttpServlet {
             if (quantity < 0) {
                 response.sendRedirect("ViewCartServlet?error=Invalid quantity");
                 return;
+            }
+
+            if (quantity > 0) {
+                CartItemDAO cartItemDao = new CartItemDAO();
+                Integer productId = cartItemDao.getProductIdForUserCartItem(cartItemId, user.getId());
+                Product product = productId == null ? null : new ProductDAO().getProductById(productId);
+                if (product == null || quantity > product.getStock()) {
+                    response.sendRedirect("ViewCartServlet?error=Requested quantity exceeds available stock");
+                    return;
+                }
             }
 
             CartItemDAO cartItemDao = new CartItemDAO();

@@ -51,10 +51,37 @@ class BlueberriesE2ETest {
     void homePageLoadsAndShowsProducts() {
         open("ProductListServlet");
 
+        assertTrue(driver.findElement(By.cssSelector("meta[name='viewport']")).getAttribute("content")
+                .contains("width=device-width"));
         wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(".product-card")));
         List<WebElement> products = driver.findElements(By.cssSelector(".product-card"));
 
         assertFalse(products.isEmpty(), "The home page should display products");
+    }
+
+    @Test
+    void catalogCanFilterByCategoryAndSortByPrice() {
+        open("ProductListServlet");
+        WebElement category = driver.findElement(By.name("category"));
+        String categoryId = category.findElements(By.tagName("option")).get(1).getAttribute("value");
+        String categoryName = category.findElements(By.tagName("option")).get(1).getText();
+        open("ProductListServlet?category=" + categoryId + "&sort=price_asc");
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(".product-card")));
+        assertTrue(driver.findElements(By.cssSelector(".category-section h2")).stream()
+                .allMatch(header -> header.getText().equals(categoryName)));
+        assertEquals("price_asc", driver.findElement(By.name("sort")).getAttribute("value"));
+    }
+
+    @Test
+    void contactFormAcceptsAndConfirmsMessage() {
+        open("contact.jsp");
+        driver.findElement(By.name("name")).sendKeys("E2E Customer");
+        driver.findElement(By.name("email")).sendKeys(uniqueEmail());
+        driver.findElement(By.name("phone")).sendKeys("9876543210");
+        driver.findElement(By.name("subject")).sendKeys("Test inquiry");
+        driver.findElement(By.name("message")).sendKeys("Please contact me about an order.");
+        driver.findElement(By.cssSelector(".contact-form button[type='submit']")).click();
+        waitForBodyText("Your message has been received");
     }
 
     @Test
@@ -120,6 +147,7 @@ class BlueberriesE2ETest {
         address.submit();
 
         waitForBodyText("Demo payment. No real money is charged.");
+        driver.findElement(By.id("upi")).click();
         driver.findElement(By.cssSelector("button[type='submit']")).click();
         wait.until(ExpectedConditions.urlContains("payment_success.jsp"));
 

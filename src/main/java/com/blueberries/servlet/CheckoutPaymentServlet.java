@@ -10,17 +10,9 @@ package com.blueberries.servlet;
  */
 
 import java.io.IOException;
-import java.util.List;
-import javax.servlet.*;
+import javax.servlet.ServletException;
 import javax.servlet.http.*;
-import com.blueberries.dao.CartDAO;
-import com.blueberries.dao.CartItemDAO;
 import com.blueberries.dao.OrderDAO;
-import com.blueberries.dao.OrderItemDAO;
-import com.blueberries.model.Cart;
-import com.blueberries.model.CartItem;
-import com.blueberries.model.Order;
-import com.blueberries.model.OrderItem;
 import com.blueberries.model.User;
 import javax.servlet.annotation.WebServlet;
 
@@ -46,59 +38,14 @@ public class CheckoutPaymentServlet extends HttpServlet {
             return;
         }
 
-        CartDAO cartDao = new CartDAO();
-        CartItemDAO cartItemDao = new CartItemDAO();
         OrderDAO orderDao = new OrderDAO();
-        OrderItemDAO orderItemDao = new OrderItemDAO();
-
-        Cart cart = cartDao.getCartByUserId(user.getId());
-        if (cart == null) {
-            response.sendRedirect("ViewCartServlet?error=Your cart is empty");
-            return;
-        }
-
-        List<CartItem> cartItems = cartItemDao.getCartItems(cart.getCartId());
-        if (cartItems == null || cartItems.isEmpty()) {
-            response.sendRedirect("ViewCartServlet?error=Your cart is empty");
-            return;
-        }
-
-        double cartTotal = cartItemDao.getCartTotal(cart.getCartId());
-        double shipping = cartTotal >= 499 ? 0 : 50;
-        double finalTotal = cartTotal + shipping;
-
-        try {
-            // Create order
-            Order order = new Order();
-            order.setUserId(user.getId());
-            order.setTotalAmount(finalTotal);
-            order.setShippingAddress(shippingAddress);
-            order.setOrderStatus("Pending");
-            order.setPaymentStatus("Pending");
-
-            int orderId = orderDao.createOrder(order);
-
-            if (orderId <= 0) {
-                response.sendRedirect("CheckoutServlet?error=Failed to create order");
-                return;
-            }
-
-            // Insert order_items from cart_items
-            for (CartItem ci : cartItems) {
-                OrderItem oi = new OrderItem();
-                oi.setOrderId(orderId);
-                oi.setProductId(ci.getProductId());
-                oi.setQuantity(ci.getQuantity());
-                oi.setPriceEach(ci.getPriceAtTime());
-                orderItemDao.addOrderItem(oi);
-            }
-
-            // Redirect to payment page
+        int orderId = orderDao.createOrderFromCart(user.getId(), shippingAddress);
+        if (orderId == -2) {
+            response.sendRedirect("CheckoutServlet?error=Some items no longer have enough stock. Review your cart.");
+        } else if (orderId > 0) {
             response.sendRedirect("PaymentServlet?orderId=" + orderId);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            response.sendRedirect("CheckoutServlet?error=An error occurred while placing order");
+        } else {
+            response.sendRedirect("CheckoutServlet?error=Your cart is empty or checkout could not be completed.");
         }
     }
 }

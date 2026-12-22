@@ -33,10 +33,19 @@ public class ProductListServlet extends HttpServlet {
         if (searchQuery != null) {
             searchQuery = searchQuery.trim();
         }
-
-        List<Product> products = searchQuery == null || searchQuery.isEmpty()
-                ? prodDao.getAllProducts()
-                : prodDao.searchProducts(searchQuery);
+        Integer categoryId = null;
+        try {
+            String categoryParam = request.getParameter("category");
+            if (categoryParam != null && !categoryParam.isBlank()) categoryId = Integer.valueOf(categoryParam);
+        } catch (NumberFormatException ignored) {
+            response.sendRedirect("ProductListServlet?error=Invalid category");
+            return;
+        }
+        String sort = request.getParameter("sort");
+        if (sort == null || !java.util.Arrays.asList("name", "price_asc", "price_desc", "rating").contains(sort)) {
+            sort = "name";
+        }
+        List<Product> products = prodDao.getCatalog(searchQuery, categoryId, sort);
 
         // Get all categories
         List<Category> categories = catDao.getAllCategories();
@@ -45,6 +54,8 @@ public class ProductListServlet extends HttpServlet {
         request.setAttribute("products", products);
         request.setAttribute("categories", categories);
         request.setAttribute("searchQuery", searchQuery == null ? "" : searchQuery);
+        request.setAttribute("selectedCategory", categoryId == null ? "" : categoryId.toString());
+        request.setAttribute("selectedSort", sort);
 
         // Forward to home.jsp
         RequestDispatcher dispatcher = request.getRequestDispatcher("home.jsp");

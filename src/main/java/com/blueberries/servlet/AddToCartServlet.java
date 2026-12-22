@@ -17,6 +17,8 @@ import com.blueberries.dao.CartItemDAO;
 import com.blueberries.dao.ProductDAO;
 import com.blueberries.model.Cart;
 import com.blueberries.model.Product;
+import com.blueberries.model.CartItem;
+import java.util.List;
 import com.blueberries.model.User;
 import javax.servlet.annotation.WebServlet;
 
@@ -76,8 +78,17 @@ public class AddToCartServlet extends HttpServlet {
                 cart.setUserId(user.getId());
             }
 
-            // Add item to cart
             CartItemDAO cartItemDao = new CartItemDAO();
+            List<CartItem> existingItems = cartItemDao.getCartItems(cart.getCartId());
+            int alreadyInCart = existingItems.stream()
+                    .filter(item -> item.getProductId() == productId)
+                    .mapToInt(CartItem::getQuantity).sum();
+            if (alreadyInCart + quantity > product.getStock()) {
+                response.sendRedirect("product-details.jsp?id=" + productId + "&error=Requested quantity exceeds available stock");
+                return;
+            }
+
+            // Add item to cart
             boolean success = cartItemDao.addItemToCart(
                     cart.getCartId(),
                     productId,

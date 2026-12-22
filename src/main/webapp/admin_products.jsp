@@ -284,6 +284,7 @@
         <a href="admin_categories.jsp"><i class="fas fa-tags"></i> Categories</a>
         <a href="admin_orders.jsp"><i class="fas fa-receipt"></i> Orders</a>
         <a href="admin_users.jsp"><i class="fas fa-users"></i> Users</a>
+        <a href="AdminContactServlet"><i class="fas fa-envelope"></i> Messages</a>
         <a href="AdminLogoutServlet" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
 

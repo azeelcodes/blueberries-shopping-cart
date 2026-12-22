@@ -81,7 +81,7 @@ public class CartItemDAO {
                 item.setCartId(rs.getInt("cart_id"));
                 item.setProductId(rs.getInt("product_id"));
                 item.setQuantity(rs.getInt("quantity"));
-                item.setPriceAtTime(rs.getDouble("price_at_time"));
+                item.setPriceAtTime(rs.getDouble("product_price"));
                 item.setProductName(rs.getString("product_name"));
                 item.setProductImage(rs.getString("product_image"));
                 item.setProductPrice(rs.getDouble("product_price"));
@@ -140,6 +140,19 @@ public class CartItemDAO {
         }
     }
 
+    public Integer getProductIdForUserCartItem(int cartItemId, int userId) {
+        String sql = "SELECT ci.product_id FROM cart_items ci JOIN cart c ON ci.cart_id = c.cart_id "
+                + "WHERE ci.cart_item_id = ? AND c.user_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, cartItemId);
+            ps.setInt(2, userId);
+            try (ResultSet rs = ps.executeQuery()) { return rs.next() ? rs.getInt(1) : null; }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     // REMOVE ITEM FROM CART
     public boolean removeCartItem(int cartItemId) {
         boolean result = false;
@@ -179,7 +192,8 @@ public class CartItemDAO {
         double total = 0;
 
         try {
-            String query = "SELECT SUM(price_at_time * quantity) as total FROM cart_items WHERE cart_id = ?";
+            String query = "SELECT SUM(p.product_price * ci.quantity) as total FROM cart_items ci "
+                         + "JOIN products p ON p.product_id = ci.product_id WHERE ci.cart_id = ?";
             PreparedStatement ps = conn.prepareStatement(query);
             ps.setInt(1, cartId);
 

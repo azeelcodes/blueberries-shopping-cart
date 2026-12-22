@@ -31,6 +31,7 @@ public class LoginServlet extends HttpServlet {
 
         if (user != null) {
             HttpSession session = request.getSession();
+            request.changeSessionId();
             session.setAttribute("userObj", user);
             response.sendRedirect("index.jsp");
         } else {

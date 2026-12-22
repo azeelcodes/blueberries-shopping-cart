@@ -122,8 +122,14 @@
     PaymentDAO paymentDao = new PaymentDAO();
     OrderDAO orderDao = new OrderDAO();
 
-    Payment payment = paymentDao.getPaymentById(Integer.parseInt(paymentIdStr));
-    Order order = orderDao.getOrderById(Integer.parseInt(orderIdStr));
+    User currentUser = (User) session.getAttribute("userObj");
+    if (currentUser == null) { response.sendRedirect("login.jsp?error=Please login first"); return; }
+    Payment payment = paymentDao.getPaymentByIdAndUserId(Integer.parseInt(paymentIdStr), currentUser.getId());
+    Order order = orderDao.getOrderByIdAndUserId(Integer.parseInt(orderIdStr), currentUser.getId());
+    if (payment == null || order == null || payment.getOrderId() != order.getOrderId()) {
+        response.sendRedirect("ProductListServlet");
+        return;
+    }
 %>
 
 <div class="container">
@@ -131,9 +137,9 @@
         <div class="success-icon">
             <i class="fas fa-check-circle"></i>
         </div>
-        <div class="success-title">Payment Successful!</div>
+        <div class="success-title"><%= "COD".equalsIgnoreCase(payment.getPaymentMethod()) ? "Order Placed!" : "Demo Payment Complete" %></div>
         <div class="success-text">
-            Your payment has been processed successfully. Your order will be shipped soon.
+            <%= "COD".equalsIgnoreCase(payment.getPaymentMethod()) ? "Pay when your order arrives. Your order will be prepared soon." : "This demo payment did not charge real money. Your order will be prepared soon." %>
         </div>
 
         <div class="payment-details">

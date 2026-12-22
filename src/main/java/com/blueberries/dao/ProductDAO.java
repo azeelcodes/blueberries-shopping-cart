@@ -88,6 +88,50 @@ public class ProductDAO {
         return products;
     }
 
+    /** Catalog query with optional category/search and a whitelisted sort order. */
+    public List<Product> getCatalog(String searchTerm, Integer categoryId, String sort) {
+        List<Product> products = new ArrayList<>();
+        String orderBy;
+        switch (sort == null ? "name" : sort) {
+            case "price_asc": orderBy = "p.product_price ASC, p.product_name ASC"; break;
+            case "price_desc": orderBy = "p.product_price DESC, p.product_name ASC"; break;
+            case "rating": orderBy = "p.rating DESC, p.product_name ASC"; break;
+            default: orderBy = "c.category_name ASC, p.product_name ASC";
+        }
+        StringBuilder sql = new StringBuilder("SELECT p.*, c.category_name FROM products p JOIN categories c "
+                + "ON p.category_id = c.category_id WHERE 1=1");
+        if (searchTerm != null && !searchTerm.isEmpty()) sql.append(" AND (p.product_name LIKE ? OR c.category_name LIKE ?)");
+        if (categoryId != null) sql.append(" AND p.category_id = ?");
+        sql.append(" ORDER BY ").append(orderBy);
+        try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            int index = 1;
+            if (searchTerm != null && !searchTerm.isEmpty()) {
+                String pattern = "%" + searchTerm + "%";
+                ps.setString(index++, pattern);
+                ps.setString(index++, pattern);
+            }
+            if (categoryId != null) ps.setInt(index, categoryId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Product product = new Product();
+                    product.setProductId(rs.getInt("product_id"));
+                    product.setProductName(rs.getString("product_name"));
+                    product.setProductDesc(rs.getString("product_desc"));
+                    product.setProductPrice(rs.getDouble("product_price"));
+                    product.setProductImage(rs.getString("product_image"));
+                    product.setCategoryId(rs.getInt("category_id"));
+                    product.setStock(rs.getInt("stock"));
+                    product.setRating(rs.getDouble("rating"));
+                    product.setCategoryName(rs.getString("category_name"));
+                    products.add(product);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return products;
+    }
+
     // GET PRODUCT BY ID
     public Product getProductById(int productId) {
         Product prod = null;

@@ -50,6 +50,96 @@ public class OrderDAO {
         return orderId;
     }
 
+    /** Creates an order from the user's current cart, updates stock and clears the cart atomically.
+     * Returns -2 when the cart contains an item with insufficient stock, or -1 on other failures.
+     */
+    public int createOrderFromCart(int userId, String shippingAddress) {
+        final String lockCart = "SELECT cart_id FROM cart WHERE user_id = ? FOR UPDATE";
+        final String lockItems = "SELECT ci.product_id, ci.quantity, p.product_price, p.stock "
+                + "FROM cart_items ci JOIN products p ON p.product_id = ci.product_id "
+                + "WHERE ci.cart_id = ? ORDER BY ci.product_id FOR UPDATE";
+        try (Connection tx = DBConnect.openConnection()) {
+            tx.setAutoCommit(false);
+            try {
+                int cartId;
+                try (PreparedStatement ps = tx.prepareStatement(lockCart)) {
+                    ps.setInt(1, userId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) { tx.rollback(); return -1; }
+                        cartId = rs.getInt("cart_id");
+                    }
+                }
+
+                java.util.List<int[]> items = new java.util.ArrayList<>();
+                java.util.List<Double> prices = new java.util.ArrayList<>();
+                double subtotal = 0;
+                try (PreparedStatement ps = tx.prepareStatement(lockItems)) {
+                    ps.setInt(1, cartId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            int productId = rs.getInt("product_id");
+                            int quantity = rs.getInt("quantity");
+                            double price = rs.getDouble("product_price");
+                            if (quantity < 1 || rs.getInt("stock") < quantity) {
+                                tx.rollback();
+                                return -2;
+                            }
+                            items.add(new int[]{productId, quantity});
+                            prices.add(price);
+                            subtotal += price * quantity;
+                        }
+                    }
+                }
+                if (items.isEmpty()) { tx.rollback(); return -1; }
+
+                double total = subtotal + (subtotal >= 499 ? 0 : 50);
+                int orderId;
+                try (PreparedStatement ps = tx.prepareStatement(
+                        "INSERT INTO orders (user_id, total_amount, shipping_address, order_status, payment_status) "
+                                + "VALUES (?, ?, ?, 'Pending', 'Pending')", Statement.RETURN_GENERATED_KEYS)) {
+                    ps.setInt(1, userId);
+                    ps.setDouble(2, total);
+                    ps.setString(3, shippingAddress.trim());
+                    ps.executeUpdate();
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
+                        if (!keys.next()) throw new SQLException("Order ID was not generated");
+                        orderId = keys.getInt(1);
+                    }
+                }
+
+                try (PreparedStatement itemPs = tx.prepareStatement(
+                            "INSERT INTO order_items (order_id, product_id, quantity, price_each) VALUES (?, ?, ?, ?)");
+                     PreparedStatement stockPs = tx.prepareStatement(
+                            "UPDATE products SET stock = stock - ? WHERE product_id = ? AND stock >= ?")) {
+                    for (int i = 0; i < items.size(); i++) {
+                        int[] item = items.get(i);
+                        itemPs.setInt(1, orderId);
+                        itemPs.setInt(2, item[0]);
+                        itemPs.setInt(3, item[1]);
+                        itemPs.setDouble(4, prices.get(i));
+                        itemPs.executeUpdate();
+                        stockPs.setInt(1, item[1]);
+                        stockPs.setInt(2, item[0]);
+                        stockPs.setInt(3, item[1]);
+                        if (stockPs.executeUpdate() != 1) throw new SQLException("Stock changed during checkout");
+                    }
+                }
+                try (PreparedStatement ps = tx.prepareStatement("DELETE FROM cart_items WHERE cart_id = ?")) {
+                    ps.setInt(1, cartId);
+                    ps.executeUpdate();
+                }
+                tx.commit();
+                return orderId;
+            } catch (Exception e) {
+                tx.rollback();
+                throw e;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return -1;
+        }
+    }
+
     // GET ORDER BY ID (with basic user info join)
     public Order getOrderById(int orderId) {
         Order order = null;

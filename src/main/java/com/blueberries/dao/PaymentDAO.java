@@ -78,6 +78,30 @@ public class PaymentDAO {
         return payment;
     }
 
+    public Payment getPaymentByIdAndUserId(int paymentId, int userId) {
+        String sql = "SELECT p.* FROM payments p JOIN orders o ON o.order_id = p.order_id "
+                + "WHERE p.payment_id = ? AND o.user_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, paymentId);
+            ps.setInt(2, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                Payment payment = new Payment();
+                payment.setPaymentId(rs.getInt("payment_id"));
+                payment.setOrderId(rs.getInt("order_id"));
+                payment.setPaymentMethod(rs.getString("payment_method"));
+                payment.setPaymentDate(rs.getString("payment_date"));
+                payment.setAmountPaid(rs.getDouble("amount_paid"));
+                payment.setTransactionId(rs.getString("transaction_id"));
+                payment.setPaymentStatus(rs.getString("payment_status"));
+                return payment;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     // GET PAYMENT BY ORDER ID
     public Payment getPaymentByOrderId(int orderId) {
         Payment payment = null;

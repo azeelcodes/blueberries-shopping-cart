@@ -7,9 +7,11 @@ A Maven Java Servlet/JSP storefront for men's clothing, backed by MySQL.
 ## Features
 
 - Browse products by category and search by product or category name.
+- Filter the catalog by category and sort by price or rating.
 - Register and sign in to manage a shopping cart.
-- Submit an order, choose a demo payment method, and view order status.
-- Admin pages for products, categories, orders, and users.
+- Place orders with transactional stock checks and view order status.
+- Submit contact messages and review them in the admin area.
+- Admin pages for products, categories, orders, users, and contact messages.
 - A small JAX-RS ping resource at `/resources/rest`.
 
 **Payment is a demo. No real money is charged, and the app does not collect or store card details.**
@@ -27,6 +29,7 @@ A Maven Java Servlet/JSP storefront for men's clothing, backed by MySQL.
 
 1. Install Java 17, Maven, MySQL 8, and Tomcat 9.
 2. Create the schema and sample catalog by running `schema.sql` with your MySQL client. The script creates the `blueberries_store` database but does not create an admin account. Create the admin account separately; admin credentials are not published. Register customer accounts through the app.
+   - For an existing database, apply `db/migrations/2026-12-23-create-contact-messages.sql` before deploying this version.
 3. Set the database environment variables for the Tomcat process:
    - `DB_URL`: JDBC URL, such as `jdbc:mysql://localhost:3306/blueberries_store`
    - `DB_USER`: a MySQL account with access to `blueberries_store`

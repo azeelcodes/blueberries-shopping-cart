@@ -31,6 +31,7 @@ public class AdminLoginServlet extends HttpServlet {
 
         if (admin != null) {
             HttpSession session = request.getSession();
+            request.changeSessionId();
             session.setAttribute("adminObj", admin);
             response.sendRedirect("admin_dashboard.jsp");
         } else {
