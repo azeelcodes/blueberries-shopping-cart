@@ -115,3 +115,20 @@ button,
     padding: 24px 20px;
   }
 }
+
+
+/* Shared small-screen safeguards */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+*, *::before, *::after { box-sizing: border-box; }
+input, select, textarea, button { max-width: 100%; }
+
+@media (max-width: 576px) {
+  .container, .container-fluid { max-width: 100%; }
+  .auth-card { width: 100%; }
+  .btn-primary-custom { padding: 11px 14px; }
+  .navbar .container-fluid { padding-left: 1rem; padding-right: 1rem; }
+  .navbar-collapse { padding: .5rem 0; }
+  .navbar-collapse .ms-3 { margin-left: 0 !important; }
+  .navbar-collapse .btn { margin: .35rem 0 0 !important; }
+}

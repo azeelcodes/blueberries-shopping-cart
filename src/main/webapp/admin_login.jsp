@@ -1,4 +1,4 @@
-<%-- 
+<%--
     Document   : admin_login
     Created on : 13-Dec-2025, 11:58:01 pm
     Author     : abdul
@@ -8,6 +8,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin Login | Blueberries</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -85,6 +86,24 @@
             border-radius: 8px;
             border: none;
             margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container { grid-template-columns: 1fr; }
+            .admin-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 14px; }
+            .admin-nav h4 { flex: 1 0 100%; margin: 0 0 8px; }
+            .admin-nav a { flex: 1 1 auto; margin: 0; text-align: center; padding: 9px 10px; }
+            .admin-nav .logout-btn { width: auto; margin: 0; }
+            .dashboard-content { min-width: 0; padding: 20px 14px; }
+            .page-title { font-size: 23px; margin-bottom: 20px; }
+            .products-table, .orders-table, .users-table, .categories-table { overflow-x: auto; }
+            .products-table table, .orders-table table, .users-table table, .categories-table table { min-width: 620px; }
+            .modal-content { width: calc(100% - 24px); max-height: calc(100vh - 24px); overflow-y: auto; }
+        }
+        @media (max-width: 420px) {
+            .admin-nav a { flex: 1 1 calc(50% - 6px); }
+            .dashboard-content { padding-inline: 12px; }
+            .stat-card, .stat-box { padding: 16px; }
         }
     </style>
 </head>
