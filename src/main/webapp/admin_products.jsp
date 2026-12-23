@@ -14,7 +14,7 @@
 
 <!DOCTYPE html>
 <html>
-<head>
+<head><script>(function(){try{var t=localStorage.getItem("blueberries-theme")==="dark"?"dark":"light";document.documentElement.dataset.theme=t;document.documentElement.setAttribute("data-bs-theme",t)}catch(e){}})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Manage Products | Blueberries Admin</title>
 
@@ -466,5 +466,5 @@
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-</body>
+<script src="assets/js/theme.js" defer></script></body>
 </html>
