@@ -8,7 +8,6 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
 */
 
 :root {
-  color-scheme: light;
   --primary: #111827;
   --secondary: #4B5563;
   --accent: #2563EB;
@@ -17,18 +16,6 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
   --border: #E5E7EB;
   --error: #DC2626;
   --success: #16A34A;
-}
-
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --primary: #F3F4F6;
-  --secondary: #CBD5E1;
-  --accent: #7DB4FF;
-  --bg: #111827;
-  --card: #1F2937;
-  --border: #374151;
-  --error: #F87171;
-  --success: #4ADE80;
 }
 
 body {
@@ -128,37 +115,6 @@ button,
     padding: 24px 20px;
   }
 }
-
-/* Shared dark theme overrides for page-specific and Bootstrap components. */
-html[data-theme="dark"] body { background-color: var(--bg) !important; color: var(--secondary) !important; }
-html[data-theme="dark"] :is(h1,h2,h3,h4,h5,h6,.brand-title,.page-title,.checkout-title,.payment-title,.success-title,.detail-value) { color: var(--primary) !important; }
-html[data-theme="dark"] :is(p,small,label,.summary-label,.summary-value,.detail-label,td,th,li,span:not(.navbar-brand):not(.badge):not(.btn)) { color: inherit; }
-html[data-theme="dark"] :is(.summary-label,.summary-value,.detail-label,.success-text,.stat-label) { color: var(--secondary) !important; }
-html[data-theme="dark"] .detail-value { color: var(--primary) !important; }
-html[data-theme="dark"] :is(.card,.auth-card,.checkout-card,.payment-card,.success-container,.message-card,.stat-card,.modal-content,.dropdown-menu,.list-group-item,.accordion-item,.popover,.toast,.offcanvas,.table,.form-control,.form-select,.input-group-text,textarea,select,input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"])) {
-  background-color: var(--card) !important; color: var(--primary) !important; border-color: var(--border) !important;
-}
-html[data-theme="dark"] :is(.page-header,.table-light,.bg-light,.cart-summary,.product-info-panel,[style*="#F9FAFB"],[style*="#FFFFFF"],[style*="#fff"],[style*="background: white"],[style*="background-color: white"]) { background-color: #182230 !important; color: var(--primary) !important; border-color: var(--border) !important; }
-html[data-theme="dark"] :is(.table,table) { --bs-table-bg: var(--card); --bs-table-color: var(--secondary); --bs-table-border-color: var(--border); }
-html[data-theme="dark"] :is(.text-dark,.text-secondary,.text-muted,.text-body,[style*="color: #111827"],[style*="color:#111827"],[style*="color: #4B5563"],[style*="color:#4B5563"]) { color: var(--secondary) !important; }
-html[data-theme="dark"] :is(.border,.border-bottom,.border-top,[style*="border: 1px solid #E5E7EB"],[style*="border-bottom: 1px solid #E5E7EB"]) { border-color: var(--border) !important; }
-html[data-theme="dark"] .navbar-toggler { border-color: #64748B; }
-html[data-theme="dark"] .navbar-toggler-icon { filter: invert(1); }
-html[data-theme="dark"] .alert-danger { background-color: #451A1A; color: #FCA5A5; }
-html[data-theme="dark"] .alert-success { background-color: #123322; color: #86EFAC; }
-html[data-theme="dark"] .admin-nav { background-color: #0B1220 !important; }
-html[data-theme="dark"] :focus-visible { outline-color: #93C5FD; }
-
-.theme-toggle {
-  position: fixed; z-index: 1055; right: 18px; bottom: 18px; display: inline-flex; align-items: center; gap: 9px;
-  min-height: 46px; padding: 0 16px; border: 1px solid #CBD5E1; border-radius: 999px; background: #FFFFFF;
-  color: #111827; box-shadow: 0 4px 16px rgba(15, 23, 42, .2); font: 600 14px/1 'Inter', 'Roboto', sans-serif; cursor: pointer;
-}
-.theme-toggle:hover { background: #F3F4F6; }
-.theme-toggle:focus-visible { outline: 3px solid #60A5FA; outline-offset: 3px; }
-html[data-theme="dark"] .theme-toggle { background: #263548; border-color: #64748B; color: #F8FAFC; }
-html[data-theme="dark"] .theme-toggle:hover { background: #334155; }
-@media (max-width: 576px) { .theme-toggle { right: 12px; bottom: 12px; min-height: 44px; padding-inline: 13px; } }
 
 
 /* Shared small-screen safeguards */
